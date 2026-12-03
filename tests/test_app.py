@@ -1,28 +1,48 @@
-"""Unit tests for live camera cycling in hand_gesture.app."""
+"""Unit tests for live camera opening and cycling in hand_gesture.app."""
 
 from __future__ import annotations
 
+import cv2
 import numpy as np
 
-from hand_gesture.app import cycle_camera
+from hand_gesture.app import cycle_camera, open_camera
 
 
 class _FakeCapture:
-    def __init__(self, *, opened: bool = True, read_ok: bool = True) -> None:
+    def __init__(
+        self,
+        *,
+        opened: bool = True,
+        read_ok: bool = True,
+        raise_on_read: bool = False,
+        require_resolution_before_read: bool = False,
+    ) -> None:
         self._opened = opened
         self._read_ok = read_ok
+        self._raise_on_read = raise_on_read
+        self._require_resolution_before_read = require_resolution_before_read
         self.released = False
         self.props: dict[int, float] = {}
+        self.call_order: list[str] = []
 
     def isOpened(self) -> bool:  # noqa: N802 - matches OpenCV VideoCapture API
         return self._opened
 
     def read(self) -> tuple[bool, np.ndarray | None]:
+        self.call_order.append("read")
+        if self._raise_on_read:
+            raise cv2.error("simulated MSMF Mat step assertion failure")
+        if self._require_resolution_before_read and (
+            cv2.CAP_PROP_FRAME_WIDTH not in self.props
+            or cv2.CAP_PROP_FRAME_HEIGHT not in self.props
+        ):
+            return False, None
         if not self._read_ok:
             return False, None
         return True, np.zeros((480, 640, 3), dtype=np.uint8)
 
     def set(self, prop_id: int, value: float) -> bool:
+        self.call_order.append(f"set:{prop_id}")
         self.props[prop_id] = value
         return True
 
@@ -30,10 +50,31 @@ class _FakeCapture:
         self.released = True
 
 
-def test_cycle_camera_switches_to_next_working_index_and_releases_old() -> None:
+def test_open_camera_falls_back_to_first_working_index() -> None:
+    cap0 = _FakeCapture(opened=False)
+    cap1 = _FakeCapture(opened=True, read_ok=True, require_resolution_before_read=True)
+
+    def factory(idx: int) -> _FakeCapture:
+        if idx == 0:
+            return cap0
+        if idx == 1:
+            return cap1
+        return _FakeCapture(opened=False)
+
+    cap, idx = open_camera(0, width=1280, height=720, max_index=3, capture_factory=factory)
+
+    assert cap is cap1
+    assert idx == 1
+    assert cap0.released is True
+    assert cap1.props[cv2.CAP_PROP_FRAME_WIDTH] == 1280
+    assert cap1.props[cv2.CAP_PROP_FRAME_HEIGHT] == 720
+    assert cap1.call_order.index("read") > cap1.call_order.index(f"set:{cv2.CAP_PROP_FRAME_HEIGHT}")
+
+
+def test_cycle_camera_skips_cv2_error_and_switches_to_next_working_index() -> None:
     cap0 = _FakeCapture(opened=True, read_ok=True)
-    cap1 = _FakeCapture(opened=False, read_ok=False)
-    cap2 = _FakeCapture(opened=True, read_ok=True)
+    cap1 = _FakeCapture(opened=True, raise_on_read=True)
+    cap2 = _FakeCapture(opened=True, read_ok=True, require_resolution_before_read=True)
     created: dict[int, _FakeCapture] = {1: cap1, 2: cap2}
 
     def factory(idx: int) -> _FakeCapture:

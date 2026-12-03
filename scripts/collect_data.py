@@ -12,7 +12,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from hand_gesture.app import cycle_camera
+from hand_gesture.app import cycle_camera, open_camera
 from hand_gesture.config import DATA_DIR, HAND_LANDMARKER_PATH, LABELS
 from hand_gesture.detector import HandDetector
 
@@ -138,15 +138,12 @@ def main() -> None:
     sample_interval_sec = 0.10
     last_saved_time = 0.0
 
-    cap = cv2.VideoCapture(args.camera)
-    if not cap.isOpened():
+    cap, camera_index = open_camera(args.camera, width=args.width, height=args.height)
+    if cap is None:
         raise SystemExit(
-            f"Could not open webcam index {args.camera}. "
-            "Try passing `--camera 1` or check camera permissions."
+            f"Could not open any working webcam (tried starting at index {args.camera}). "
+            "Check camera permissions or close other apps using the camera."
         )
-    cap.set(cv2.CAP_PROP_FRAME_WIDTH, args.width)
-    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, args.height)
-    camera_index = args.camera
 
     detector = HandDetector(model_path=HAND_LANDMARKER_PATH)
     try:
@@ -157,8 +154,11 @@ def main() -> None:
                 fh.flush()
 
             while True:
-                ok, frame = cap.read()
-                if not ok:
+                try:
+                    ok, frame = cap.read()
+                except cv2.error:
+                    break
+                if not ok or frame is None:
                     break
                 if not args.no_mirror:
                     frame = cv2.flip(frame, 1)

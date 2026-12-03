@@ -92,6 +92,65 @@ def format_stage_badge(stage_num: int, classifier: GestureClassifier) -> str:
     return _STAGE_LABELS.get(stage_num, classifier.name)
 
 
+def _default_capture_factory(index: int) -> cv2.VideoCapture:
+    """Open a webcam capture, preferring DirectShow on Windows to avoid MSMF Mat errors."""
+    if sys.platform == "win32":
+        return cv2.VideoCapture(index, cv2.CAP_DSHOW)
+    return cv2.VideoCapture(index)
+
+
+def _try_open_camera(
+    index: int,
+    *,
+    width: int,
+    height: int,
+    capture_factory: Callable[[int], Any] = _default_capture_factory,
+) -> Any | None:
+    """Open camera ``index``, configure resolution before read, and validate a frame."""
+    try:
+        cap = capture_factory(index)
+    except cv2.error:
+        return None
+    if cap is None:
+        return None
+    if not cap.isOpened():
+        cap.release()
+        return None
+
+    cap.set(cv2.CAP_PROP_FRAME_WIDTH, width)
+    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
+    try:
+        ok, frame = cap.read()
+    except cv2.error:
+        cap.release()
+        return None
+    if ok and frame is not None and frame.size > 0:
+        return cap
+    cap.release()
+    return None
+
+
+def open_camera(
+    preferred_index: int,
+    *,
+    width: int,
+    height: int,
+    max_index: int = 5,
+    capture_factory: Callable[[int], Any] = _default_capture_factory,
+) -> tuple[Any | None, int]:
+    """Open ``preferred_index`` or fall back to the first working camera in 0..max_index."""
+    order = [preferred_index] + [
+        (preferred_index + offset) % (max_index + 1)
+        for offset in range(1, max_index + 1)
+        if (preferred_index + offset) % (max_index + 1) != preferred_index
+    ]
+    for idx in order:
+        cap = _try_open_camera(idx, width=width, height=height, capture_factory=capture_factory)
+        if cap is not None:
+            return cap, idx
+    return None, preferred_index
+
+
 def cycle_camera(
     current_cap: Any,
     current_index: int,
@@ -99,23 +158,17 @@ def cycle_camera(
     width: int,
     height: int,
     max_index: int = 5,
-    capture_factory: Callable[[int], Any] = cv2.VideoCapture,
+    capture_factory: Callable[[int], Any] = _default_capture_factory,
 ) -> tuple[Any, int, bool]:
     """Probe and switch to the next working webcam index in wrap-around order."""
     candidates = [(current_index + offset) % (max_index + 1) for offset in range(1, max_index + 1)]
     for idx in candidates:
         if idx == current_index:
             continue
-        candidate = capture_factory(idx)
-        if candidate is not None and candidate.isOpened():
-            ok, frame = candidate.read()
-            if ok and frame is not None:
-                candidate.set(cv2.CAP_PROP_FRAME_WIDTH, width)
-                candidate.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
-                current_cap.release()
-                return candidate, idx, True
+        candidate = _try_open_camera(idx, width=width, height=height, capture_factory=capture_factory)
         if candidate is not None:
-            candidate.release()
+            current_cap.release()
+            return candidate, idx, True
     return current_cap, current_index, False
 
 
@@ -139,21 +192,17 @@ def run_app(argv: Sequence[str] | None = None) -> int:
     stabilizer = TemporalStabilizer()
     hud = HudRenderer()
 
-    cap = cv2.VideoCapture(args.camera)
-    if not cap.isOpened():
+    cap, camera_index = open_camera(args.camera, width=args.width, height=args.height)
+    if cap is None:
         print(
-            f"Error: Unable to open webcam at index {args.camera}. "
-            "Try passing `--camera 1` or closing other apps using the camera.",
+            f"Error: Unable to open any working webcam (tried starting at index {args.camera}). "
+            "Check camera permissions or close other apps using the camera.",
             file=sys.stderr,
         )
         detector.close()
         audio.close()
         return 1
 
-    cap.set(cv2.CAP_PROP_FRAME_WIDTH, args.width)
-    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, args.height)
-
-    camera_index = args.camera
     mirror = not args.no_mirror
     show_indices = False
     fps = 0.0
@@ -166,11 +215,18 @@ def run_app(argv: Sequence[str] | None = None) -> int:
         toast_message = message
         toast_until = time.monotonic() + duration
 
-    set_toast(f"Loaded {format_stage_badge(active_stage, classifier)}", duration=2.0)
+    if camera_index != args.camera:
+        set_toast(f"Loaded {format_stage_badge(active_stage, classifier)} (Cam {camera_index})", duration=2.5)
+    else:
+        set_toast(f"Loaded {format_stage_badge(active_stage, classifier)}", duration=2.0)
 
     try:
         while True:
-            ok, frame = cap.read()
+            try:
+                ok, frame = cap.read()
+            except cv2.error as exc:
+                print(f"Warning: Camera read error ({exc}); exiting.", file=sys.stderr)
+                break
             if not ok or frame is None:
                 print("Warning: Failed to read frame from webcam; exiting.", file=sys.stderr)
                 break
