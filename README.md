@@ -70,10 +70,14 @@ uv run python scripts/collect_data.py --person benny
 ```
 
 **Controls inside collector:**
-- `1–5` — Select active gesture (`1: jempol`, `2: telapak_terbuka`, `3: mengepal`, `4: ok`, `5: neutral`)
+- `1–5` — Select active gesture (`1: jempol`, `2: telapak_terbuka`, `3: mengepal`, `4: ok`, `5: neutral`, auto-pauses recording)
 - `SPACE` — Start/pause burst recording (~10 samples/sec)
+- `U` or `Backspace` — Undo the last recording burst
+- `R` — Reset all unsaved samples for the active gesture class
+- `X` — Reset / clear all unsaved samples in the current session
 - `C` — Switch / cycle between connected webcams live
-- `Q` or `Esc` — Save and exit
+- `S` or `Q` — Save buffered samples and exit
+- `Esc` (or closing the window) — Cancel and discard all unsaved samples without modifying the CSV
 
 **Team Target:** **150 samples per class per person** (5 teammates × 5 classes = **3,750 frames total**). Vary:
 - Both **Left** and **Right** hands
