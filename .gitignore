@@ -1,0 +1,31 @@
+# Python & Virtual Environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Environment & Secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Temporary TTS Evaluation Workspace
+tts_comparison/
+
+# Large Pretrained Model Binary (downloaded via scripts/download_model.py)
+assets/models/hand_landmarker.task
+
+# OS / Editor Artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
