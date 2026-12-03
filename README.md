@@ -33,6 +33,8 @@ uv run python scripts/download_model.py
 uv run python -m hand_gesture.app
 ```
 
+> **Windows 1-Click Launcher:** Double-click `run.bat` to launch the live app (auto-runs `uv sync` and `download_model.py` if missing), or run `run.bat collect --person nama`, `run.bat train`, or `run.bat test` from Command Prompt / PowerShell.
+
 > **Audio clips included:** The 4 Indonesian `.wav` clips in `assets/audio/` are pre-generated and committed to the repository, so teammates do **not** need to install `supertonic`.
 
 ---
