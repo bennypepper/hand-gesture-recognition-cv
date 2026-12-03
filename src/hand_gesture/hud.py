@@ -45,7 +45,7 @@ _DISPLAY_NAMES: dict[str, str] = {
     "neutral": "NEUTRAL",
 }
 
-_HOTKEY_LEGEND = "[1/2/3] Model  [L] Indices  [M] Mute  [F] Mirror  [Q] Quit"
+_HOTKEY_LEGEND = "[1/2/3] Model  [C] Camera  [L] Indices  [M] Mute  [F] Mirror  [Q] Quit"
 
 
 def format_gesture_name(label: str) -> str:
@@ -71,6 +71,7 @@ class HudRenderer:
         currently_playing: str | None = None,
         show_indices: bool = False,
         mirror: bool = True,
+        camera_index: int = 0,
         toast_message: str | None = None,
     ) -> np.ndarray:
         """Return a copy of ``frame_bgr`` overlaid with hand skeleton and HUD."""
@@ -91,6 +92,7 @@ class HudRenderer:
             muted=muted,
             currently_playing=currently_playing,
             mirror=mirror,
+            camera_index=camera_index,
         )
         self._draw_bottom_legend(canvas, width, height)
 
@@ -277,6 +279,7 @@ class HudRenderer:
         muted: bool,
         currently_playing: str | None,
         mirror: bool,
+        camera_index: int = 0,
     ) -> None:
         margin = 16
         panel_w = min(310, max(210, width // 3))
@@ -309,7 +312,7 @@ class HudRenderer:
         hand_txt = handedness if handedness else "None"
         cv2.putText(
             canvas,
-            f"Hand: {hand_txt}",
+            f"Hand: {hand_txt}   Cam: {camera_index}",
             (tx, margin + 74),
             cv2.FONT_HERSHEY_SIMPLEX,
             0.48,

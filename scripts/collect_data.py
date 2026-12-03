@@ -12,6 +12,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from hand_gesture.app import cycle_camera
 from hand_gesture.config import DATA_DIR, HAND_LANDMARKER_PATH, LABELS
 from hand_gesture.detector import HandDetector
 
@@ -58,11 +59,12 @@ def _draw_overlay(
     recording: bool,
     counts: Counter[str],
     handedness: str | None,
+    camera_index: int = 0,
 ) -> np.ndarray:
     """Render compact collection HUD on top of the webcam frame."""
     h, w = frame.shape[:2]
     overlay = frame.copy()
-    cv2.rectangle(overlay, (12, 12), (370, 220), (18, 18, 22), -1)
+    cv2.rectangle(overlay, (12, 12), (400, 220), (18, 18, 22), -1)
     cv2.addWeighted(overlay, 0.72, frame, 0.28, 0, frame)
 
     status_color = (0, 60, 255) if recording else (180, 180, 180)
@@ -73,8 +75,8 @@ def _draw_overlay(
         cv2.FONT_HERSHEY_SIMPLEX, 0.62, status_color, 2, cv2.LINE_AA,
     )
     cv2.putText(
-        frame, f"Person: {person_id}  Hand: {handedness or 'None'}",
-        (24, 70), cv2.FONT_HERSHEY_SIMPLEX, 0.52, (230, 230, 230), 1, cv2.LINE_AA,
+        frame, f"Person: {person_id}  Hand: {handedness or 'None'}  Cam: {camera_index}",
+        (24, 70), cv2.FONT_HERSHEY_SIMPLEX, 0.50, (230, 230, 230), 1, cv2.LINE_AA,
     )
     cv2.putText(
         frame, f"Active [1-5]: {active_label.upper()}",
@@ -92,7 +94,7 @@ def _draw_overlay(
         y_pos += 19
 
     cv2.putText(
-        frame, "[1-5] Class  [SPACE] Rec/Pause  [Q/Esc] Quit",
+        frame, "[1-5] Class  [SPACE] Rec/Pause  [C] Camera  [Q/Esc] Quit",
         (16, h - 16), cv2.FONT_HERSHEY_SIMPLEX, 0.52, (240, 240, 240), 1, cv2.LINE_AA,
     )
     return frame
@@ -144,6 +146,7 @@ def main() -> None:
         )
     cap.set(cv2.CAP_PROP_FRAME_WIDTH, args.width)
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, args.height)
+    camera_index = args.camera
 
     detector = HandDetector(model_path=HAND_LANDMARKER_PATH)
     try:
@@ -193,7 +196,7 @@ def main() -> None:
                         last_saved_time = now
 
                 _draw_overlay(
-                    frame, person_id, active_label, recording, counts, handedness
+                    frame, person_id, active_label, recording, counts, handedness, camera_index
                 )
                 cv2.imshow("Hand Gesture Dataset Collector", frame)
 
@@ -202,6 +205,13 @@ def main() -> None:
                     break
                 if key == ord(" "):
                     recording = not recording
+                elif key in (ord("c"), ord("C")):
+                    cap, camera_index, _ = cycle_camera(
+                        cap,
+                        camera_index,
+                        width=args.width,
+                        height=args.height,
+                    )
                 elif key in KEY_TO_LABEL:
                     active_label = KEY_TO_LABEL[key]
     finally:

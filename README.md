@@ -51,6 +51,7 @@ uv run python -m hand_gesture.app [OPTIONS]
 
 **Live Keyboard Hotkeys:**
 - `1` / `2` / `3` — Switch between **Stage 1 (Rule-Based)**, **Stage 2 (Classical ML)**, and **Stage 3 (MLP Neural Net)** live
+- `C` — Switch / cycle between connected webcams live
 - `L` — Toggle landmark index numbers (`0–20`) next to the 21 hand joints
 - `M` — Mute / unmute voice feedback
 - `F` — Toggle horizontal mirror flip
@@ -69,6 +70,7 @@ uv run python scripts/collect_data.py --person benny
 **Controls inside collector:**
 - `1–5` — Select active gesture (`1: jempol`, `2: telapak_terbuka`, `3: mengepal`, `4: ok`, `5: neutral`)
 - `SPACE` — Start/pause burst recording (~10 samples/sec)
+- `C` — Switch / cycle between connected webcams live
 - `Q` or `Esc` — Save and exit
 
 **Team Target:** **150 samples per class per person** (5 teammates × 5 classes = **3,750 frames total**). Vary:

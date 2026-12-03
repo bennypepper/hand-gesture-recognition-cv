@@ -5,7 +5,8 @@ from __future__ import annotations
 import argparse
 import sys
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from typing import Any
 
 import cv2
 
@@ -91,6 +92,33 @@ def format_stage_badge(stage_num: int, classifier: GestureClassifier) -> str:
     return _STAGE_LABELS.get(stage_num, classifier.name)
 
 
+def cycle_camera(
+    current_cap: Any,
+    current_index: int,
+    *,
+    width: int,
+    height: int,
+    max_index: int = 5,
+    capture_factory: Callable[[int], Any] = cv2.VideoCapture,
+) -> tuple[Any, int, bool]:
+    """Probe and switch to the next working webcam index in wrap-around order."""
+    candidates = [(current_index + offset) % (max_index + 1) for offset in range(1, max_index + 1)]
+    for idx in candidates:
+        if idx == current_index:
+            continue
+        candidate = capture_factory(idx)
+        if candidate is not None and candidate.isOpened():
+            ok, frame = candidate.read()
+            if ok and frame is not None:
+                candidate.set(cv2.CAP_PROP_FRAME_WIDTH, width)
+                candidate.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
+                current_cap.release()
+                return candidate, idx, True
+        if candidate is not None:
+            candidate.release()
+    return current_cap, current_index, False
+
+
 def run_app(argv: Sequence[str] | None = None) -> int:
     """Run the live OpenCV webcam loop and return an exit status code."""
     args = build_parser().parse_args(argv)
@@ -125,6 +153,7 @@ def run_app(argv: Sequence[str] | None = None) -> int:
     cap.set(cv2.CAP_PROP_FRAME_WIDTH, args.width)
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, args.height)
 
+    camera_index = args.camera
     mirror = not args.no_mirror
     show_indices = False
     fps = 0.0
@@ -187,6 +216,7 @@ def run_app(argv: Sequence[str] | None = None) -> int:
                 currently_playing=audio.currently_playing,
                 show_indices=show_indices,
                 mirror=mirror,
+                camera_index=camera_index,
                 toast_message=active_toast,
             )
 
@@ -195,7 +225,19 @@ def run_app(argv: Sequence[str] | None = None) -> int:
             key = cv2.waitKey(1) & 0xFF
             if key in (ord("q"), ord("Q"), 27):
                 break
-            if key in (ord("l"), ord("L")):
+            if key in (ord("c"), ord("C")):
+                cap, camera_index, switched = cycle_camera(
+                    cap,
+                    camera_index,
+                    width=args.width,
+                    height=args.height,
+                )
+                if switched:
+                    stabilizer.reset()
+                    set_toast(f"Switched to Camera {camera_index}", 2.0)
+                else:
+                    set_toast(f"No other camera found (Camera {camera_index})", 2.0)
+            elif key in (ord("l"), ord("L")):
                 show_indices = not show_indices
                 set_toast(f"Landmark indices: {'ON' if show_indices else 'OFF'}", 1.5)
             elif key in (ord("m"), ord("M")):
