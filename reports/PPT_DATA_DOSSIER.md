@@ -10,7 +10,11 @@
 
 - **Course:** Computer Vision 2026 (Semester 7 — Final Project)
 - **Topic:** Topik 3 — *Hand Gesture Recognition* (`Tugas Proyek.pdf`)
-- **Team Size:** 5 Members (`benny`, `dhewa`, `djoel`, `person2`, `person3`)
+- **Team Members (4 Members; 5 dataset contributor profiles `benny`, `dhewa`, `djoel`, `person2`, `person3`):**
+  - **Benedict Michael Pepper** — `312310007`
+  - **Djoel Gemah Ananta Lawotjo** — `312310013`
+  - **Infinitio Vitacielo Jefferson** — `312310020`
+  - **Yudhistira Nalendra Aryadhewa Az-zhafir** — `312310032`
 - **Hardware Target:** Standard RGB Webcam + Laptop CPU + Speaker (100% offline live demo)
 - **Core Targets:**
   1. Detect **21 hand landmarks** in real time.
@@ -199,7 +203,7 @@
 
 ## 7. Minimalist 6-Slide PPT Blueprint (Followed by Live Demo)
 
-1. **Slide 1 — Title & Team:** *Topik 3: Real-Time 21-Landmark Hand Gesture Recognition with Voice Feedback* | Course: Computer Vision 2026 | 5 Team Members.
+1. **Slide 1 — Title & Team:** *Topik 3: Real-Time 21-Landmark Hand Gesture Recognition with Voice Feedback* | Course: Computer Vision 2026 | Team: Benedict Michael Pepper (`312310007`), Djoel Gemah Ananta Lawotjo (`312310013`), Infinitio Vitacielo Jefferson (`312310020`), Yudhistira Nalendra Aryadhewa Az-zhafir (`312310032`).
 2. **Slide 2 — System Pipeline:** Visual flow (`RGB Webcam → MediaPipe 21 Landmarks → 81 Invariant Features → Stage 1/2/3 Classifier → 0.35s Stabilizer → Async Supertonic 3 Audio`).
 3. **Slide 3 — Multi-Person Dataset & Evaluation Protocol:** 5 contributors, `4,707` frames across 5 classes (`jempol`, `telapak_terbuka`, `mengepal`, `ok`, `neutral`), Left & Right hands, **5-Fold Leave-One-Person-Out (`GroupKFold`)** anti-leakage protocol.
 4. **Slide 4 — Progressive Model Benchmark (Result):** Embed `reports/accuracy_comparison.png` + summary table (`83.56%` Rule-Based → `89.55%` RBF SVM / `88.93%` MLP; `< 0.65 ms/frame`).
