@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import argparse
+import ctypes
 import sys
 import time
 from collections.abc import Callable, Sequence
 from typing import Any
 
 import cv2
+import numpy as np
 
 from hand_gesture.audio import AsyncAudioPlayer
 from hand_gesture.classifiers.base import GestureClassifier
@@ -25,9 +27,66 @@ WINDOW_TITLE = "Hand Gesture Recognition (21 Landmarks)"
 
 _STAGE_LABELS: dict[int, str] = {
     1: "[1] Rule-Based",
-    2: "[2] Classical ML",
+    2: "[2] Classical ML (SVM)",
     3: "[3] MLP Neural Net",
 }
+
+
+def enable_dpi_awareness() -> None:
+    """Enable DPI awareness on Windows so OpenCV windows do not zoom on HiDPI displays."""
+    if sys.platform != "win32":
+        return
+    try:
+        ctypes.windll.shcore.SetProcessDpiAwareness(1)
+    except Exception:
+        try:
+            ctypes.windll.user32.SetProcessDPIAware()
+        except Exception:
+            pass
+
+
+def get_screen_size() -> tuple[int, int]:
+    """Return primary monitor ``(width, height)`` in pixels."""
+    if sys.platform == "win32":
+        try:
+            w = int(ctypes.windll.user32.GetSystemMetrics(0))
+            h = int(ctypes.windll.user32.GetSystemMetrics(1))
+            if w > 0 and h > 0:
+                return w, h
+        except Exception:
+            pass
+    return 1280, 720
+
+
+def fit_frame_to_bounds(
+    frame: np.ndarray,
+    max_width: int = 1280,
+    max_height: int = 720,
+) -> np.ndarray:
+    """Downscale ``frame`` preserving aspect ratio if it exceeds target bounds."""
+    h, w = frame.shape[:2]
+    if w <= 0 or h <= 0 or (w <= max_width and h <= max_height):
+        return frame
+    scale = min(max_width / w, max_height / h)
+    new_w = max(1, int(round(w * scale)))
+    new_h = max(1, int(round(h * scale)))
+    return cv2.resize(frame, (new_w, new_h), interpolation=cv2.INTER_AREA)
+
+
+def compute_window_size(
+    frame_w: int,
+    frame_h: int,
+    screen_w: int,
+    screen_h: int,
+    max_screen_ratio: float = 0.82,
+) -> tuple[int, int]:
+    """Compute a window ``(width, height)`` fitting comfortably within the monitor."""
+    if frame_w <= 0 or frame_h <= 0:
+        return 960, 540
+    max_w = max(320, int(screen_w * max_screen_ratio))
+    max_h = max(240, int(screen_h * max_screen_ratio))
+    scale = min(1.0, max_w / frame_w, max_h / frame_h)
+    return max(1, int(round(frame_w * scale))), max(1, int(round(frame_h * scale)))
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -203,6 +262,22 @@ def run_app(argv: Sequence[str] | None = None) -> int:
         audio.close()
         return 1
 
+    enable_dpi_awareness()
+    cv2.namedWindow(WINDOW_TITLE, cv2.WINDOW_NORMAL | cv2.WINDOW_KEEPRATIO)
+
+    def update_window_title() -> None:
+        try:
+            cv2.setWindowTitle(
+                WINDOW_TITLE,
+                f"{WINDOW_TITLE} — {format_stage_badge(active_stage, classifier)}",
+            )
+        except cv2.error:
+            pass
+
+    update_window_title()
+    screen_w, screen_h = get_screen_size()
+    window_sized = False
+
     mirror = not args.no_mirror
     show_indices = False
     fps = 0.0
@@ -230,6 +305,12 @@ def run_app(argv: Sequence[str] | None = None) -> int:
             if not ok or frame is None:
                 print("Warning: Failed to read frame from webcam; exiting.", file=sys.stderr)
                 break
+
+            frame = fit_frame_to_bounds(frame, max_width=args.width, max_height=args.height)
+            if not window_sized:
+                win_w, win_h = compute_window_size(frame.shape[1], frame.shape[0], screen_w, screen_h)
+                cv2.resizeWindow(WINDOW_TITLE, win_w, win_h)
+                window_sized = True
 
             if mirror:
                 frame = cv2.flip(frame, 1)
@@ -290,6 +371,7 @@ def run_app(argv: Sequence[str] | None = None) -> int:
                 )
                 if switched:
                     stabilizer.reset()
+                    window_sized = False
                     set_toast(f"Switched to Camera {camera_index}", 2.0)
                 else:
                     set_toast(f"No other camera found (Camera {camera_index})", 2.0)
@@ -309,6 +391,7 @@ def run_app(argv: Sequence[str] | None = None) -> int:
                     active_stage = new_stage
                     classifier = new_clf
                     stabilizer.reset()
+                    update_window_title()
                     set_toast(f"Switched to {format_stage_badge(active_stage, classifier)}")
                 except FileNotFoundError:
                     set_toast(

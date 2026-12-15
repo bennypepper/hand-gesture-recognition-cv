@@ -13,7 +13,14 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from hand_gesture.app import cycle_camera, open_camera
+from hand_gesture.app import (
+    compute_window_size,
+    cycle_camera,
+    enable_dpi_awareness,
+    fit_frame_to_bounds,
+    get_screen_size,
+    open_camera,
+)
 from hand_gesture.config import DATA_DIR, HAND_LANDMARKER_PATH, LABELS
 from hand_gesture.detector import HandDetector
 
@@ -253,6 +260,10 @@ def main() -> None:
         )
 
     detector = HandDetector(model_path=HAND_LANDMARKER_PATH)
+    enable_dpi_awareness()
+    cv2.namedWindow(WINDOW_TITLE, cv2.WINDOW_NORMAL | cv2.WINDOW_KEEPRATIO)
+    screen_w, screen_h = get_screen_size()
+    window_sized = False
     try:
         while True:
             try:
@@ -261,6 +272,11 @@ def main() -> None:
                 break
             if not ok or frame is None:
                 break
+            frame = fit_frame_to_bounds(frame, max_width=args.width, max_height=args.height)
+            if not window_sized:
+                win_w, win_h = compute_window_size(frame.shape[1], frame.shape[0], screen_w, screen_h)
+                cv2.resizeWindow(WINDOW_TITLE, win_w, win_h)
+                window_sized = True
             if not args.no_mirror:
                 frame = cv2.flip(frame, 1)
 
@@ -351,6 +367,8 @@ def main() -> None:
                     width=args.width,
                     height=args.height,
                 )
+                if switched:
+                    window_sized = False
                 set_toast(
                     f"Switched to Camera {camera_index}"
                     if switched

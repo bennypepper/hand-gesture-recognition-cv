@@ -282,29 +282,65 @@ class HudRenderer:
         camera_index: int = 0,
     ) -> None:
         margin = 16
-        panel_w = min(310, max(210, width // 3))
-        panel_h = min(116, max(96, height - 2 * margin))
+        panel_w = min(340, max(230, width // 3))
+        panel_h = min(132, max(112, height - 2 * margin))
         x1 = max(margin, width - margin - panel_w)
-        self._draw_translucent_box(canvas, x1, margin, x1 + panel_w, margin + panel_h)
+        x2 = min(width - margin, x1 + panel_w)
+        self._draw_translucent_box(canvas, x1, margin, x2, margin + panel_h)
 
-        tx = x1 + 14
+        # Color-coded header pill highlighting the active classifier model
+        if "[3]" in stage_name or "MLP" in stage_name:
+            pill_bg = (30, 72, 40)
+            pill_border = (85, 235, 130)
+            stage_color = (120, 255, 160)
+        elif "[2]" in stage_name or "Classical" in stage_name or "SVM" in stage_name:
+            pill_bg = (72, 58, 22)
+            pill_border = (255, 205, 80)
+            stage_color = (255, 225, 110)
+        else:
+            pill_bg = (25, 52, 78)
+            pill_border = (80, 185, 255)
+            stage_color = (130, 215, 255)
+
+        pill_h = 38
+        self._draw_translucent_box(
+            canvas,
+            x1 + 8,
+            margin + 6,
+            x2 - 8,
+            margin + 6 + pill_h,
+            bg_color=pill_bg,
+            border_color=pill_border,
+        )
+
+        tx = x1 + 16
+        cv2.putText(
+            canvas,
+            "ACTIVE MODEL",
+            (tx, margin + 20),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.38,
+            (195, 210, 225),
+            1,
+            cv2.LINE_AA,
+        )
         cv2.putText(
             canvas,
             stage_name,
-            (tx, margin + 24),
+            (tx, margin + 39),
             cv2.FONT_HERSHEY_SIMPLEX,
-            0.52,
-            (110, 215, 255),
-            1,
+            0.54,
+            stage_color,
+            2,
             cv2.LINE_AA,
         )
         mirror_txt = "ON" if mirror else "OFF"
         cv2.putText(
             canvas,
             f"FPS: {fps:5.1f}   Mirror: {mirror_txt}",
-            (tx, margin + 50),
+            (tx, margin + 68),
             cv2.FONT_HERSHEY_SIMPLEX,
-            0.48,
+            0.47,
             (230, 235, 240),
             1,
             cv2.LINE_AA,
@@ -313,9 +349,9 @@ class HudRenderer:
         cv2.putText(
             canvas,
             f"Hand: {hand_txt}   Cam: {camera_index}",
-            (tx, margin + 74),
+            (tx, margin + 92),
             cv2.FONT_HERSHEY_SIMPLEX,
-            0.48,
+            0.47,
             (230, 235, 240),
             1,
             cv2.LINE_AA,
@@ -334,9 +370,9 @@ class HudRenderer:
         cv2.putText(
             canvas,
             audio_txt,
-            (tx, margin + 98),
+            (tx, margin + 116),
             cv2.FONT_HERSHEY_SIMPLEX,
-            0.48,
+            0.47,
             audio_color,
             1,
             cv2.LINE_AA,

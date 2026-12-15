@@ -5,7 +5,7 @@ from __future__ import annotations
 import cv2
 import numpy as np
 
-from hand_gesture.app import cycle_camera, open_camera
+from hand_gesture.app import compute_window_size, cycle_camera, fit_frame_to_bounds, open_camera
 
 
 class _FakeCapture:
@@ -149,3 +149,23 @@ def test_cycle_camera_keeps_current_when_no_other_camera_available() -> None:
     assert cap0.released is False
     assert len(probed) == 3
     assert all(c.released for c in probed)
+
+
+def test_fit_frame_to_bounds_downscales_oversized_and_preserves_small() -> None:
+    hd_1080p = np.zeros((1080, 1920, 3), dtype=np.uint8)
+    fitted = fit_frame_to_bounds(hd_1080p, max_width=1280, max_height=720)
+    assert fitted.shape == (720, 1280, 3)
+
+    vga = np.zeros((480, 640, 3), dtype=np.uint8)
+    unchanged = fit_frame_to_bounds(vga, max_width=1280, max_height=720)
+    assert unchanged is vga
+
+
+def test_compute_window_size_fits_within_monitor_ratio_preserving_aspect() -> None:
+    win_w, win_h = compute_window_size(1280, 720, screen_w=1366, screen_h=768, max_screen_ratio=0.82)
+    assert win_w <= int(1366 * 0.82)
+    assert win_h <= int(768 * 0.82)
+    assert abs((win_w / win_h) - (1280 / 720)) < 0.02
+
+    win_w_full, win_h_full = compute_window_size(1280, 720, screen_w=1920, screen_h=1080, max_screen_ratio=0.82)
+    assert (win_w_full, win_h_full) == (1280, 720)
