@@ -10,7 +10,7 @@
 
 - **Course:** Computer Vision 2026 (Semester 7 — Final Project)
 - **Topic:** Topik 3 — *Hand Gesture Recognition* (`Tugas Proyek.pdf`)
-- **Team Members (4 Members; 5 dataset contributor profiles `benny`, `dhewa`, `djoel`, `person2`, `person3`):**
+- **Team Members (4 Members; 5 recording groups `benny`, `dhewa`, `djoel`, `person2`, `person3` — Benedict recorded 2 separate sessions to expand pose/lighting diversity):**
   - **Benedict Michael Pepper** — `312310007`
   - **Djoel Gemah Ananta Lawotjo** — `312310013`
   - **Infinitio Vitacielo Jefferson** — `312310020`
@@ -53,13 +53,13 @@
 
 ---
 
-## 3. Multi-Person Dataset Summary (`data/landmarks_dataset.csv`)
+## 3. Dataset Summary (`data/landmarks_dataset.csv`)
 
 - **File:** `data/landmarks_dataset.csv` (`2,974,829 bytes` / `2,905.1 KB`, `68` columns, `0` NaN/malformed rows)
-- **Total Samples:** **`4,707`** labeled frames across **5 contributors**
+- **Total Samples:** **`4,707`** labeled frames across **5 recording groups from 4 team members** (Benedict recorded 2 separate sessions under different conditions to increase dataset diversity; `person2` and `person3` cover Infinitio and Benedict's extra session)
 - **Handedness Distribution:** `Right = 3,630` (`77.1%`), `Left = 1,077` (`22.9%`)
 
-| Contributor (`person_id`) | `jempol` | `telapak_terbuka` | `mengepal` | `ok` | `neutral` | Total | Handedness (`Right` / `Left`) |
+| Recording Group (`person_id`) | `jempol` | `telapak_terbuka` | `mengepal` | `ok` | `neutral` | Total | Handedness (`Right` / `Left`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | `benny` | 210 | 184 | 176 | 160 | 162 | **892** | 892 / 0 |
 | `person2` | 163 | 166 | 178 | 170 | 170 | **847** | 847 / 0 |
@@ -68,14 +68,16 @@
 | `djoel` | 223 | 211 | 207 | 208 | 214 | **1,063** | 453 / 610 |
 | **Total** | **954** | **940** | **950** | **934** | **929** | **4,707** | **3,630 / 1,077** |
 
+> **Note for Slide Clarity:** Our group consists of **4 members**, and the dataset is split into **5 distinct recording groups (`person_id`)** because Benedict recorded twice across separate sessions to make the dataset richer and more varied in angles/lighting.
+
 ---
 
 ## 4. Training Logs, Validation Protocol & Model Specs
 
 - **Training Command:** `uv run python scripts/train_and_evaluate.py`
 - **Total Benchmark & Training Runtime (Laptop CPU):** **`5m 55s`** (all 5 LOPO folds + GridSearchCV + final full-dataset fit + PNG generation completed with exit code `0`)
-- **Validation Protocol:** **5-Fold Leave-One-Person-Out (`GroupKFold(n_splits=5)` grouped by `person_id`)**
-  - Guarantees **zero frame leakage**: every test fold evaluates on an **unseen person's hands, camera, angles, and room lighting**.
+- **Validation Protocol:** **5-Fold Leave-One-Group-Out / LOPO (`GroupKFold(n_splits=5)` grouped by `person_id`)**
+  - Guarantees **zero consecutive-frame leakage**: every test fold evaluates on a **held-out recording session/participant group** with its own hands, camera, angles, and room lighting.
 
 ### Exported Production Models (Trained on All 4,707 Samples)
 
@@ -176,7 +178,7 @@
 | `neutral` | 11 | 7 | 14 | 4 | **893** |
 
 ### 5.4 Key Analytical Takeaways for Presentation
-1. **Clear Progression (+5.99 pp LOPO Accuracy):** Moving from Stage 1 Rule-Based (`83.56%`) to Stage 2A RBF SVM (`89.55%`) and Stage 3 MLP (`88.93%`) substantially improves generalization across unseen people.
+1. **Clear Progression (+5.99 pp GroupKFold Accuracy):** Moving from Stage 1 Rule-Based (`83.56%`) to Stage 2A RBF SVM (`89.55%`) and Stage 3 MLP (`88.93%`) substantially improves generalization across held-out session/person groups.
 2. **Elimination of False Triggers (`neutral` → `mengepal`):** Stage 1 misclassified **`171` `neutral` frames as `mengepal`** (`neutral` precision only `68.6%`). RBF SVM cut that down to just **`4`** (`98.7%` `neutral` recall), and MLP cut it to **`14`** (`96.1%` `neutral` recall).
 3. **Strong Active-Gesture Precision:** Every active class achieves **`90.3%–98.5%` precision** on RBF SVM and **`90.2%–97.0%` precision** on MLP, meaning when a gesture fires, it almost never triggers the wrong voice clip.
 4. **Real-Time CPU Speed:** Both ML winners run in **sub-millisecond latency** (`0.648 ms` SVM, `0.448 ms` MLP), keeping the webcam loop at smooth real-time FPS without a GPU.
@@ -205,10 +207,10 @@
 
 1. **Slide 1 — Title & Team:** *Topik 3: Real-Time 21-Landmark Hand Gesture Recognition with Voice Feedback* | Course: Computer Vision 2026 | Team: Benedict Michael Pepper (`312310007`), Djoel Gemah Ananta Lawotjo (`312310013`), Infinitio Vitacielo Jefferson (`312310020`), Yudhistira Nalendra Aryadhewa Az-zhafir (`312310032`).
 2. **Slide 2 — System Pipeline:** Visual flow (`RGB Webcam → MediaPipe 21 Landmarks → 81 Invariant Features → Stage 1/2/3 Classifier → 0.35s Stabilizer → Async Supertonic 3 Audio`).
-3. **Slide 3 — Multi-Person Dataset & Evaluation Protocol:** 5 contributors, `4,707` frames across 5 classes (`jempol`, `telapak_terbuka`, `mengepal`, `ok`, `neutral`), Left & Right hands, **5-Fold Leave-One-Person-Out (`GroupKFold`)** anti-leakage protocol.
+3. **Slide 3 — Dataset & Evaluation Protocol:** 4 team members across 5 recording groups (Benedict recorded 2 sessions for wider diversity), `4,707` frames across 5 classes (`jempol`, `telapak_terbuka`, `mengepal`, `ok`, `neutral`), Left & Right hands, **5-Fold `GroupKFold` (Leave-One-Group-Out)** anti-leakage protocol.
 4. **Slide 4 — Progressive Model Benchmark (Result):** Embed `reports/accuracy_comparison.png` + summary table (`83.56%` Rule-Based → `89.55%` RBF SVM / `88.93%` MLP; `< 0.65 ms/frame`).
 5. **Slide 5 — Error Analysis (Confusion Matrix):** Embed `reports/confusion_matrix_stage1.png` alongside `reports/confusion_matrix_stage2.png` (and/or `stage3.png`) highlighting `neutral→mengepal` errors dropping from `171` to `4` (SVM) / `14` (MLP).
-6. **Slide 6 — Conclusion & Live Demo:** Key takeaway (sub-millisecond CPU inference + 89.55% unseen-person accuracy) → **Switch to Live Demo (`.\run.bat`)**:
+6. **Slide 6 — Conclusion & Live Demo:** Key takeaway (sub-millisecond CPU inference + 89.55% held-out accuracy across 5 recording groups) → **Switch to Live Demo (`.\run.bat`)**:
    - Press `L` to display 21 numbered landmarks (`0–20`)
    - Demonstrate all 4 voiced gestures (*"Jempol."*, *"Telapak terbuka."*, *"Mengepal."*, *"Oke."*) + silent `neutral`
    - Press `1` / `2` / `3` live to show Rule-Based vs RBF SVM vs MLP in action
