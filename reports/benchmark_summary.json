@@ -1,0 +1,335 @@
+{
+  "n_samples": 4707,
+  "n_persons": 5,
+  "persons": [
+    "benny",
+    "dhewa",
+    "djoel",
+    "person2",
+    "person3"
+  ],
+  "cv_protocol": "GroupKFold(n_splits=5) grouped by person_id",
+  "stage2_winner": "RBF SVM",
+  "models": {
+    "stage2_path": "C:\\Users\\Benny Pepper\\OneDrive - Ma Chung University\\College Docs\\Classes\\Semester 7\\Computer Vision\\Proyek Akhir - Hand Gesture\\assets\\models\\stage2_classical.joblib",
+    "stage3_path": "C:\\Users\\Benny Pepper\\OneDrive - Ma Chung University\\College Docs\\Classes\\Semester 7\\Computer Vision\\Proyek Akhir - Hand Gesture\\assets\\models\\stage3_mlp.joblib"
+  },
+  "results": [
+    {
+      "name": "Stage 1: Rule-Based",
+      "accuracy_mean": 0.8355576402274959,
+      "accuracy_std": 0.0768950783185791,
+      "macro_f1_mean": 0.8303538784923452,
+      "macro_f1_std": 0.08297857727746749,
+      "overall_accuracy": 0.8325897599320161,
+      "overall_macro_f1": 0.8370225506256771,
+      "latency_ms_mean": 0.023007704255481494,
+      "per_class": {
+        "jempol": {
+          "precision": 0.9204968944099379,
+          "recall": 0.7767295597484277,
+          "f1-score": 0.8425241614553723,
+          "support": 954.0
+        },
+        "telapak_terbuka": {
+          "precision": 0.9496221662468514,
+          "recall": 0.8021276595744681,
+          "f1-score": 0.8696655132641292,
+          "support": 940.0
+        },
+        "mengepal": {
+          "precision": 0.7097053726169844,
+          "recall": 0.8621052631578947,
+          "f1-score": 0.7785171102661597,
+          "support": 950.0
+        },
+        "ok": {
+          "precision": 0.9930475086906141,
+          "recall": 0.917558886509636,
+          "f1-score": 0.9538119087367836,
+          "support": 934.0
+        },
+        "neutral": {
+          "precision": 0.6856095325389551,
+          "recall": 0.8051668460710442,
+          "f1-score": 0.7405940594059406,
+          "support": 929.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          741,
+          13,
+          159,
+          0,
+          41
+        ],
+        [
+          0,
+          754,
+          4,
+          2,
+          180
+        ],
+        [
+          59,
+          0,
+          819,
+          4,
+          68
+        ],
+        [
+          0,
+          22,
+          1,
+          857,
+          54
+        ],
+        [
+          5,
+          5,
+          171,
+          0,
+          748
+        ]
+      ]
+    },
+    {
+      "name": "Stage 2A: RBF SVM",
+      "accuracy_mean": 0.8955247855557378,
+      "accuracy_std": 0.111341313694753,
+      "macro_f1_mean": 0.8951568887929495,
+      "macro_f1_std": 0.11089278573875425,
+      "overall_accuracy": 0.8867643934565541,
+      "overall_macro_f1": 0.889866940978553,
+      "latency_ms_mean": 0.6479793257931763,
+      "per_class": {
+        "jempol": {
+          "precision": 0.9483352468427095,
+          "recall": 0.8658280922431866,
+          "f1-score": 0.9052054794520548,
+          "support": 954.0
+        },
+        "telapak_terbuka": {
+          "precision": 0.968421052631579,
+          "recall": 0.8808510638297873,
+          "f1-score": 0.9225626740947075,
+          "support": 940.0
+        },
+        "mengepal": {
+          "precision": 0.9223416965352449,
+          "recall": 0.8126315789473684,
+          "f1-score": 0.8640179071068831,
+          "support": 950.0
+        },
+        "ok": {
+          "precision": 0.9845971563981043,
+          "recall": 0.8897216274089935,
+          "f1-score": 0.9347581552305961,
+          "support": 934.0
+        },
+        "neutral": {
+          "precision": 0.7053846153846154,
+          "recall": 0.9870828848223897,
+          "f1-score": 0.822790489008524,
+          "support": 929.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          826,
+          13,
+          61,
+          0,
+          54
+        ],
+        [
+          3,
+          828,
+          0,
+          8,
+          101
+        ],
+        [
+          41,
+          0,
+          772,
+          4,
+          133
+        ],
+        [
+          0,
+          8,
+          0,
+          831,
+          95
+        ],
+        [
+          1,
+          6,
+          4,
+          1,
+          917
+        ]
+      ]
+    },
+    {
+      "name": "Stage 2B: Random Forest",
+      "accuracy_mean": 0.8365712036182332,
+      "accuracy_std": 0.15455862578489993,
+      "macro_f1_mean": 0.8399155803261793,
+      "macro_f1_std": 0.15028428968649457,
+      "overall_accuracy": 0.8230295304865095,
+      "overall_macro_f1": 0.8335146994825543,
+      "latency_ms_mean": 10.017999390968635,
+      "per_class": {
+        "jempol": {
+          "precision": 0.9912170639899623,
+          "recall": 0.8280922431865828,
+          "f1-score": 0.9023415191319246,
+          "support": 954.0
+        },
+        "telapak_terbuka": {
+          "precision": 0.9721448467966574,
+          "recall": 0.7425531914893617,
+          "f1-score": 0.841978287092883,
+          "support": 940.0
+        },
+        "mengepal": {
+          "precision": 0.9273255813953488,
+          "recall": 0.671578947368421,
+          "f1-score": 0.778998778998779,
+          "support": 950.0
+        },
+        "ok": {
+          "precision": 0.9892984542211652,
+          "recall": 0.8907922912205567,
+          "f1-score": 0.9374647887323944,
+          "support": 934.0
+        },
+        "neutral": {
+          "precision": 0.5508117859290439,
+          "recall": 0.9860064585575888,
+          "f1-score": 0.7067901234567902,
+          "support": 929.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          790,
+          13,
+          42,
+          0,
+          109
+        ],
+        [
+          0,
+          698,
+          0,
+          5,
+          237
+        ],
+        [
+          7,
+          0,
+          638,
+          4,
+          301
+        ],
+        [
+          0,
+          2,
+          0,
+          832,
+          100
+        ],
+        [
+          0,
+          5,
+          8,
+          0,
+          916
+        ]
+      ]
+    },
+    {
+      "name": "Stage 3: MLP Neural Net",
+      "accuracy_mean": 0.8892983156986098,
+      "accuracy_std": 0.11450496229945753,
+      "macro_f1_mean": 0.8869647139203382,
+      "macro_f1_std": 0.11667162745852884,
+      "overall_accuracy": 0.8791162099001487,
+      "overall_macro_f1": 0.8801478643823251,
+      "latency_ms_mean": 0.4476483699837338,
+      "per_class": {
+        "jempol": {
+          "precision": 0.9031180400890868,
+          "recall": 0.850104821802935,
+          "f1-score": 0.8758099352051836,
+          "support": 954.0
+        },
+        "telapak_terbuka": {
+          "precision": 0.9271356783919598,
+          "recall": 0.7851063829787234,
+          "f1-score": 0.8502304147465438,
+          "support": 940.0
+        },
+        "mengepal": {
+          "precision": 0.9017094017094017,
+          "recall": 0.888421052631579,
+          "f1-score": 0.8950159066808059,
+          "support": 950.0
+        },
+        "ok": {
+          "precision": 0.9703872437357631,
+          "recall": 0.9122055674518201,
+          "f1-score": 0.9403973509933775,
+          "support": 934.0
+        },
+        "neutral": {
+          "precision": 0.7447873227689742,
+          "recall": 0.961248654467169,
+          "f1-score": 0.8392857142857143,
+          "support": 929.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          811,
+          13,
+          76,
+          0,
+          54
+        ],
+        [
+          29,
+          738,
+          1,
+          18,
+          154
+        ],
+        [
+          33,
+          0,
+          844,
+          4,
+          69
+        ],
+        [
+          14,
+          38,
+          1,
+          852,
+          29
+        ],
+        [
+          11,
+          7,
+          14,
+          4,
+          893
+        ]
+      ]
+    }
+  ]
+}
