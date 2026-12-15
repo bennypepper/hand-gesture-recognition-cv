@@ -1,6 +1,6 @@
 # Benchmark Summary — Progressive 3-Stage Gesture Recognition
 
-- **Dataset Size:** 4707 samples across 5 person(s)
+- **Dataset Size:** 7440 samples across 8 person(s)
 - **Validation Protocol:** GroupKFold(n_splits=5) grouped by person_id
 - **Stage 2 Selected Winner:** RBF SVM
 
@@ -8,16 +8,16 @@
 
 | Model | LOPO Accuracy (mean ± std) | Macro-F1 (mean ± std) | Latency (ms/frame) |
 | :--- | :---: | :---: | :---: |
-| Stage 1: Rule-Based | 83.56% ± 7.69% | 83.04% ± 8.30% | 0.023 ms |
-| Stage 2A: RBF SVM | 89.55% ± 11.13% | 89.52% ± 11.09% | 0.648 ms |
-| Stage 2B: Random Forest | 83.66% ± 15.46% | 83.99% ± 15.03% | 10.018 ms |
-| Stage 3: MLP Neural Net | 88.93% ± 11.45% | 88.70% ± 11.67% | 0.448 ms |
+| Stage 1: Rule-Based | 81.26% ± 4.98% | 81.01% ± 4.94% | 0.024 ms |
+| Stage 2A: RBF SVM | 89.82% ± 11.27% | 89.87% ± 11.14% | 0.648 ms |
+| Stage 2B: Random Forest | 86.94% ± 13.86% | 87.06% ± 13.65% | 13.354 ms |
+| Stage 3: MLP Neural Net | 92.01% ± 8.87% | 91.70% ± 9.28% | 0.470 ms |
 
 ## Per-Class F1 Scores
 
 | Model | jempol | telapak_terbuka | mengepal | ok | neutral |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| Stage 1: Rule-Based | 84.3% | 87.0% | 77.9% | 95.4% | 74.1% |
-| Stage 2A: RBF SVM | 90.5% | 92.3% | 86.4% | 93.5% | 82.3% |
-| Stage 2B: Random Forest | 90.2% | 84.2% | 77.9% | 93.7% | 70.7% |
-| Stage 3: MLP Neural Net | 87.6% | 85.0% | 89.5% | 94.0% | 83.9% |
+| Stage 1: Rule-Based | 85.5% | 87.7% | 74.1% | 96.7% | 66.5% |
+| Stage 2A: RBF SVM | 93.5% | 94.7% | 92.0% | 95.4% | 87.6% |
+| Stage 2B: Random Forest | 94.0% | 93.8% | 87.6% | 96.0% | 81.9% |
+| Stage 3: MLP Neural Net | 93.4% | 93.1% | 94.5% | 96.4% | 93.5% |

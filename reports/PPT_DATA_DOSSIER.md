@@ -1,6 +1,6 @@
 # PPT Data Dossier — Hand Gesture Recognition (Topic 3)
 
-**Purpose:** Self-contained reference dossier for generating a concise, high-impact **6-slide presentation** (no separate long report required by the lecturer) followed by a **live webcam demo**. Every number, metric, hyperparameter, confusion matrix, and file path below comes directly from actual project runs and verified artifacts.
+**Purpose:** Self-contained reference dossier for our **16-slide presentation (`Hand_Gesture_Recognition_Laporan_16_Slide.pptx`)** (which serves as the project report per lecturer guidance) followed by a **live webcam demo**. Every number, metric, hyperparameter, confusion matrix, and file path below comes directly from actual project runs (`reports/benchmark_summary.json`) and verified artifacts.
 
 **Repository URL:** `https://github.com/bennypepper/hand-gesture-recognition-cv` (branch `main`, public)
 
@@ -10,11 +10,11 @@
 
 - **Course:** Computer Vision 2026 (Semester 7 — Final Project)
 - **Topic:** Topik 3 — *Hand Gesture Recognition* (`Tugas Proyek.pdf`)
-- **Team Members (4 Members; 5 recording groups `benny`, `dhewa`, `djoel`, `person2`, `person3` — Benedict recorded 2 separate sessions to expand pose/lighting diversity):**
-  - **Benedict Michael Pepper** — `312310007`
-  - **Djoel Gemah Ananta Lawotjo** — `312310013`
-  - **Infinitio Vitacielo Jefferson** — `312310020`
-  - **Yudhistira Nalendra Aryadhewa Az-zhafir** — `312310032`
+- **Team Members (4 Members across 8 recording groups — additional sessions recorded for Left-hand, distance, pose, and lighting diversity):**
+  - **Benedict Michael Pepper** (`312310007`) — *System Architect & ML*: Arsitektur pipeline (MediaPipe 21-landmark, 81 fitur invariant, HUD & audio Supertonic 3), training 3 stage (`GroupKFold`), dan sesi rekaman tambahan.
+  - **Djoel Gemah Ananta Lawotjo** (`312310013`) — *Data (L/R) & Testing*: Akuisisi dataset tangan kanan & kiri (`1,063` frame), uji generalisasi lintas-subjek & stabilitas real-time, serta skenario live demo.
+  - **Infinitio Vitacielo Jefferson** (`312310020`) — *Data, QA & Dokumentasi*: Akuisisi dataset gestur, pengujian UX/HUD & respons audio pada berbagai kamera, serta penyusunan dokumentasi & laporan presentasi.
+  - **Yudhistira Nalendra Aryadhewa Az-zhafir** (`312310032`) — *Data (L/R) & Error Analysis*: Akuisisi & validasi dataset tangan kanan & kiri (`1,021` frame), kurasi kelas `neutral` anti-false trigger, serta analisis confusion matrix.
 - **Hardware Target:** Standard RGB Webcam + Laptop CPU + Speaker (100% offline live demo)
 - **Core Targets:**
   1. Detect **21 hand landmarks** in real time.
@@ -55,9 +55,9 @@
 
 ## 3. Dataset Summary (`data/landmarks_dataset.csv`)
 
-- **File:** `data/landmarks_dataset.csv` (`2,974,829 bytes` / `2,905.1 KB`, `68` columns, `0` NaN/malformed rows)
-- **Total Samples:** **`4,707`** labeled frames across **5 recording groups from 4 team members** (Benedict recorded 2 separate sessions under different conditions to increase dataset diversity; `person2` and `person3` cover Infinitio and Benedict's extra session)
-- **Handedness Distribution:** `Right = 3,630` (`77.1%`), `Left = 1,077` (`22.9%`)
+- **File:** `data/landmarks_dataset.csv` (`4,696,038 bytes` / `4,586.0 KB`, `68` columns, `0` NaN/malformed rows)
+- **Total Samples:** **`7,440`** labeled frames across **8 recording groups from 4 team members**
+- **Handedness Distribution:** `Right = 3,970` (`53.4%`), `Left = 3,470` (`46.6%`) — near 50:50 Left/Right balance
 
 | Recording Group (`person_id`) | `jempol` | `telapak_terbuka` | `mengepal` | `ok` | `neutral` | Total | Handedness (`Right` / `Left`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -66,151 +66,141 @@
 | `person3` | 167 | 180 | 190 | 170 | 177 | **884** | 884 / 0 |
 | `dhewa` | 191 | 199 | 199 | 226 | 206 | **1,021** | 554 / 467 |
 | `djoel` | 223 | 211 | 207 | 208 | 214 | **1,063** | 453 / 610 |
-| **Total** | **954** | **940** | **950** | **934** | **929** | **4,707** | **3,630 / 1,077** |
+| `data4` | 171 | 165 | 159 | 165 | 168 | **828** | 0 / 828 |
+| `data5` | 209 | 189 | 174 | 179 | 216 | **967** | 339 / 628 |
+| `data6` | 183 | 185 | 175 | 212 | 183 | **938** | 1 / 937 |
+| **Total** | **1,517** | **1,479** | **1,458** | **1,490** | **1,496** | **7,440** | **3,970 / 3,470** |
 
-> **Note for Slide Clarity:** Our group consists of **4 members**, and the dataset is split into **5 distinct recording groups (`person_id`)** because Benedict recorded twice across separate sessions to make the dataset richer and more varied in angles/lighting.
+> **Note for Slide Clarity:** Our group consists of **4 members**, and the dataset spans **8 distinct recording groups (`person_id`)** because additional sessions were recorded specifically to balance Left-hand coverage (`46.6%`) and expand camera distance (`palm_scale` down to `0.057`), pose angle, and lighting variation.
 
 ---
 
 ## 4. Training Logs, Validation Protocol & Model Specs
 
 - **Training Command:** `uv run python scripts/train_and_evaluate.py`
-- **Total Benchmark & Training Runtime (Laptop CPU):** **`5m 55s`** (all 5 LOPO folds + GridSearchCV + final full-dataset fit + PNG generation completed with exit code `0`)
-- **Validation Protocol:** **5-Fold Leave-One-Group-Out / LOPO (`GroupKFold(n_splits=5)` grouped by `person_id`)**
-  - Guarantees **zero consecutive-frame leakage**: every test fold evaluates on a **held-out recording session/participant group** with its own hands, camera, angles, and room lighting.
+- **Total Benchmark & Training Runtime (Laptop CPU):** **`9m 34s`** (all 5 `GroupKFold` folds across 8 groups + `GridSearchCV` + final full-dataset fit + PNG generation completed with exit code `0`)
+- **Validation Protocol:** **5-Fold `GroupKFold(n_splits=5)` grouped by `person_id`** across all 8 recording groups
+  - Guarantees **zero consecutive-frame leakage**: every test fold evaluates on held-out recording session/participant groups with their own hands, camera, angles, and room lighting.
 
-### Exported Production Models (Trained on All 4,707 Samples)
+### Exported Production Models (Trained on All 7,440 Samples)
 
 | Stage | Exported Artifact | Architecture & Selected Hyperparameters | Training / Model Diagnostics |
 | :--- | :--- | :--- | :--- |
-| **Stage 1** | *(Built-in)* `RuleBasedClassifier` | Deterministic thresholds on extension ratios, flexion cosines, & `d(4,8)` pinch | No training required; `0.023 ms/frame` |
-| **Stage 2** | `assets/models/stage2_classical.joblib` (`557.0 KB`) | **Winner: RBF SVM** (`StandardScaler` + `SVC(kernel='rbf', C=1.0, gamma=0.01, class_weight='balanced', probability=True)`) selected via 3-fold `GridSearchCV` over `C ∈ {1, 10, 50}`, `gamma ∈ {'scale', 0.01, 0.1}` | **`790` total support vectors** across 5 classes (`[179, 224, 138, 108, 141]`) |
-| **Stage 2B** | *(Evaluated in CV only)* Random Forest | `RandomForestClassifier` tuned via `GridSearchCV` (`n_estimators ∈ {100, 200}`, `max_depth ∈ {12, 16, None}`) | Outperformed by RBF SVM (`83.66%` vs `89.55%` LOPO accuracy) |
-| **Stage 3** | `assets/models/stage3_mlp.joblib` (`235.2 KB`) | **MLP Neural Net** (`StandardScaler` + `MLPClassifier`: `81 → 128 → 64 → 5`, ReLU, Softmax, `alpha=0.001`, `lr=0.001`, `early_stopping=True`, `validation_fraction=0.15`, `n_iter_no_change=15`, `max_iter=300`) | **`19,077` trainable parameters**; converged at **epoch 38**; final loss **`0.012086`**; internal val score **`99.72%`** |
+| **Stage 1** | *(Built-in)* `RuleBasedClassifier` | Deterministic thresholds on extension ratios, flexion cosines, & `d(4,8)` pinch | No training required; `0.024 ms/frame` |
+| **Stage 2** | `assets/models/stage2_classical.joblib` (`625.6 KB`) | **Stage 2 Winner: RBF SVM** (`StandardScaler` + `SVC(kernel='rbf', C=1.0, gamma=0.01, class_weight='balanced', probability=True)`) selected via 3-fold `GridSearchCV` over `C ∈ {1, 10, 50}`, `gamma ∈ {'scale', 0.01, 0.1}` | **`888` total support vectors** across 5 classes (`[192, 240, 165, 127, 164]`) |
+| **Stage 2B** | *(Evaluated in CV only)* Random Forest | `RandomForestClassifier` tuned via `GridSearchCV` (`n_estimators ∈ {100, 200}`, `max_depth ∈ {12, 16, None}`) | Outperformed by RBF SVM (`86.94%` vs `89.82%` GroupKFold accuracy) |
+| **Stage 3** | `assets/models/stage3_mlp.joblib` (`234.9 KB`) | **Overall Winner: MLP Neural Net** (`StandardScaler` + `MLPClassifier`: `81 → 128 → 64 → 5`, ReLU, Softmax, `alpha=0.001`, `lr=0.001`, `early_stopping=True`, `validation_fraction=0.15`, `n_iter_no_change=15`, `max_iter=300`) | **`19,077` trainable parameters**; converged at **epoch 28**; final loss **`0.011545`**; internal val score **`98.92%`** |
 
 ---
 
-## 5. Complete 5-Fold LOPO Evaluation Metrics
+## 5. Complete 5-Fold `GroupKFold` Evaluation Metrics (7,440 Samples, 8 Groups)
 
 ### 5.1 Overall Model Comparison
 
-| Model | LOPO Accuracy (mean ± std) | Overall Accuracy (All 4,707) | LOPO Macro-F1 (mean ± std) | Overall Macro-F1 | CPU Latency (ms/frame) |
+| Model | GroupKFold Accuracy (mean ± std) | Overall Accuracy (All 7,440) | GroupKFold Macro-F1 (mean ± std) | Overall Macro-F1 | CPU Latency (ms/frame) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Stage 1: Rule-Based** | `83.56% ± 7.69%` | `83.26%` | `83.04% ± 8.30%` | `83.70%` | `0.023 ms` |
-| **Stage 2A: RBF SVM** *(Highest Accuracy)* | **`89.55% ± 11.13%`** | **`88.68%`** | **`89.52% ± 11.09%`** | **`88.99%`** | `0.648 ms` |
-| **Stage 2B: Random Forest** | `83.66% ± 15.46%` | `82.30%` | `83.99% ± 15.03%` | `83.35%` | `10.018 ms` |
-| **Stage 3: MLP Neural Net** | `88.93% ± 11.45%` | `87.91%` | `88.70% ± 11.67%` | `88.01%` | **`0.448 ms`** *(Fastest ML)* |
+| **Stage 1: Rule-Based** | `81.26% ± 4.98%` | `81.60%` | `81.01% ± 4.94%` | `82.08%` | `0.024 ms` |
+| **Stage 2A: RBF SVM** *(Stage 2 Winner)* | `89.82% ± 11.27%` | `92.50%` | `89.87% ± 11.14%` | `92.65%` | `0.648 ms` |
+| **Stage 2B: Random Forest** | `86.94% ± 13.86%` | `90.26%` | `87.06% ± 13.65%` | `90.67%` | `13.354 ms` |
+| **Stage 3: MLP Neural Net** *(Overall Winner)* | **`92.01% ± 8.87%`** | **`94.15%`** | **`91.70% ± 9.28%`** | **`94.17%`** | **`0.470 ms`** *(Fastest ML)* |
 
-### 5.2 Per-Class Precision, Recall & F1-Score (Aggregated Across All 5 LOPO Folds)
+### 5.2 Per-Class Precision, Recall & F1-Score (Aggregated Across All 7,440 Validation Frames)
 
 #### Stage 1: Rule-Based
 | Class | Precision | Recall | F1-Score | Support |
 | :--- | :---: | :---: | :---: | :---: |
-| `jempol` | `92.05%` | `77.67%` | `84.25%` | 954 |
-| `telapak_terbuka` | `94.96%` | `80.21%` | `86.97%` | 940 |
-| `mengepal` | `70.97%` | `86.21%` | `77.85%` | 950 |
-| `ok` | `99.30%` | `91.76%` | `95.38%` | 934 |
-| `neutral` | `68.56%` | `80.52%` | `74.06%` | 929 |
+| `jempol` | `94.64%` | `77.92%` | `85.47%` | 1,517 |
+| `telapak_terbuka` | `96.21%` | `80.59%` | `87.71%` | 1,479 |
+| `mengepal` | `62.57%` | `90.81%` | `74.09%` | 1,458 |
+| `ok` | `99.43%` | `94.09%` | `96.69%` | 1,490 |
+| `neutral` | `68.09%` | `64.91%` | `66.46%` | 1,496 |
 
-#### Stage 2A: RBF SVM *(Winner)*
+#### Stage 2A: RBF SVM *(Stage 2 Winner)*
 | Class | Precision | Recall | F1-Score | Support |
 | :--- | :---: | :---: | :---: | :---: |
-| `jempol` | `94.83%` | `86.58%` | `90.52%` | 954 |
-| `telapak_terbuka` | `96.84%` | `88.09%` | `92.26%` | 940 |
-| `mengepal` | `92.23%` | `81.26%` | `86.40%` | 950 |
-| `ok` | `98.46%` | `88.97%` | `93.48%` | 934 |
-| `neutral` | `70.54%` | `98.71%` | `82.28%` | 929 |
+| `jempol` | `96.82%` | `90.31%` | `93.45%` | 1,517 |
+| `telapak_terbuka` | `97.63%` | `92.02%` | `94.74%` | 1,479 |
+| `mengepal` | `94.70%` | `89.51%` | `92.03%` | 1,458 |
+| `ok` | `98.57%` | `92.48%` | `95.43%` | 1,490 |
+| `neutral` | `79.14%` | `98.13%` | `87.62%` | 1,496 |
 
 #### Stage 2B: Random Forest
 | Class | Precision | Recall | F1-Score | Support |
 | :--- | :---: | :---: | :---: | :---: |
-| `jempol` | `99.12%` | `82.81%` | `90.23%` | 954 |
-| `telapak_terbuka` | `97.21%` | `74.26%` | `84.20%` | 940 |
-| `mengepal` | `92.73%` | `67.16%` | `77.90%` | 950 |
-| `ok` | `98.93%` | `89.08%` | `93.75%` | 934 |
-| `neutral` | `55.08%` | `98.60%` | `70.68%` | 929 |
+| `jempol` | `99.85%` | `88.86%` | `94.04%` | 1,517 |
+| `telapak_terbuka` | `98.51%` | `89.45%` | `93.76%` | 1,479 |
+| `mengepal` | `95.77%` | `80.73%` | `87.61%` | 1,458 |
+| `ok` | `99.35%` | `92.95%` | `96.05%` | 1,490 |
+| `neutral` | `69.77%` | `99.06%` | `81.88%` | 1,496 |
 
-#### Stage 3: MLP Neural Net
+#### Stage 3: MLP Neural Net *(Overall Winner)*
 | Class | Precision | Recall | F1-Score | Support |
 | :--- | :---: | :---: | :---: | :---: |
-| `jempol` | `90.31%` | `85.01%` | `87.58%` | 954 |
-| `telapak_terbuka` | `92.71%` | `78.51%` | `85.02%` | 940 |
-| `mengepal` | `90.17%` | `88.84%` | `89.50%` | 950 |
-| `ok` | `97.04%` | `91.22%` | `94.04%` | 934 |
-| `neutral` | `74.48%` | `96.12%` | `83.93%` | 929 |
+| `jempol` | `95.08%` | `91.69%` | `93.36%` | 1,517 |
+| `telapak_terbuka` | `94.56%` | `91.68%` | `93.10%` | 1,479 |
+| `mengepal` | `93.85%` | `95.20%` | `94.52%` | 1,458 |
+| `ok` | `98.46%` | `94.43%` | `96.40%` | 1,490 |
+| `neutral` | `89.48%` | `97.79%` | `93.45%` | 1,496 |
 
 ### 5.3 Confusion Matrices (Rows = True Label, Columns = Predicted Label)
 
 #### Stage 1: Rule-Based
 | True \ Pred | `jempol` | `telapak_terbuka` | `mengepal` | `ok` | `neutral` |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| `jempol` | **741** | 13 | 159 | 0 | 41 |
-| `telapak_terbuka` | 0 | **754** | 4 | 2 | 180 |
-| `mengepal` | 59 | 0 | **819** | 4 | 68 |
-| `ok` | 0 | 22 | 1 | **857** | 54 |
-| `neutral` | 5 | 5 | 171 | 0 | **748** |
+| `jempol` | **1,182** | 14 | 273 | 0 | 48 |
+| `telapak_terbuka` | 0 | **1,192** | 5 | 2 | 280 |
+| `mengepal` | 60 | 1 | **1,324** | 4 | 69 |
+| `ok` | 0 | 27 | 3 | **1,402** | 58 |
+| `neutral` | 7 | 5 | 511 | 2 | **971** |
 
 #### Stage 2A: RBF SVM
 | True \ Pred | `jempol` | `telapak_terbuka` | `mengepal` | `ok` | `neutral` |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| `jempol` | **826** | 13 | 61 | 0 | 54 |
-| `telapak_terbuka` | 3 | **828** | 0 | 8 | 101 |
-| `mengepal` | 41 | 0 | **772** | 4 | 133 |
-| `ok` | 0 | 8 | 0 | **831** | 95 |
-| `neutral` | 1 | 6 | 4 | 1 | **917** |
+| `jempol` | **1,370** | 14 | 63 | 0 | 70 |
+| `telapak_terbuka` | 6 | **1,361** | 0 | 9 | 103 |
+| `mengepal` | 34 | 1 | **1,305** | 4 | 114 |
+| `ok` | 0 | 12 | 0 | **1,378** | 100 |
+| `neutral` | 5 | 6 | 10 | 7 | **1,468** |
 
 #### Stage 2B: Random Forest
 | True \ Pred | `jempol` | `telapak_terbuka` | `mengepal` | `ok` | `neutral` |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| `jempol` | **790** | 13 | 42 | 0 | 109 |
-| `telapak_terbuka` | 0 | **698** | 0 | 5 | 237 |
-| `mengepal` | 7 | 0 | **638** | 4 | 301 |
-| `ok` | 0 | 2 | 0 | **832** | 100 |
-| `neutral` | 0 | 5 | 8 | 0 | **916** |
+| `jempol` | **1,348** | 13 | 43 | 0 | 113 |
+| `telapak_terbuka` | 0 | **1,323** | 0 | 5 | 151 |
+| `mengepal` | 2 | 1 | **1,177** | 4 | 274 |
+| `ok` | 0 | 1 | 0 | **1,385** | 104 |
+| `neutral` | 0 | 5 | 9 | 0 | **1,482** |
 
 #### Stage 3: MLP Neural Net
 | True \ Pred | `jempol` | `telapak_terbuka` | `mengepal` | `ok` | `neutral` |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| `jempol` | **811** | 13 | 76 | 0 | 54 |
-| `telapak_terbuka` | 29 | **738** | 1 | 18 | 154 |
-| `mengepal` | 33 | 0 | **844** | 4 | 69 |
-| `ok` | 14 | 38 | 1 | **852** | 29 |
-| `neutral` | 11 | 7 | 14 | 4 | **893** |
+| `jempol` | **1,391** | 14 | 74 | 0 | 38 |
+| `telapak_terbuka` | 22 | **1,356** | 3 | 17 | 81 |
+| `mengepal` | 35 | 1 | **1,388** | 4 | 30 |
+| `ok` | 14 | 45 | 1 | **1,407** | 23 |
+| `neutral` | 1 | 18 | 13 | 1 | **1,463** |
 
 ### 5.4 Key Analytical Takeaways for Presentation
-1. **Clear Progression (+5.99 pp GroupKFold Accuracy):** Moving from Stage 1 Rule-Based (`83.56%`) to Stage 2A RBF SVM (`89.55%`) and Stage 3 MLP (`88.93%`) substantially improves generalization across held-out session/person groups.
-2. **Elimination of False Triggers (`neutral` → `mengepal`):** Stage 1 misclassified **`171` `neutral` frames as `mengepal`** (`neutral` precision only `68.6%`). RBF SVM cut that down to just **`4`** (`98.7%` `neutral` recall), and MLP cut it to **`14`** (`96.1%` `neutral` recall).
-3. **Strong Active-Gesture Precision:** Every active class achieves **`90.3%–98.5%` precision** on RBF SVM and **`90.2%–97.0%` precision** on MLP, meaning when a gesture fires, it almost never triggers the wrong voice clip.
-4. **Real-Time CPU Speed:** Both ML winners run in **sub-millisecond latency** (`0.648 ms` SVM, `0.448 ms` MLP), keeping the webcam loop at smooth real-time FPS without a GPU.
+1. **Textbook Progressive Accuracy (`81.26% → 89.82% → 92.01%`):** Adding balanced Left-hand sessions (`46.6%` Left) unlocked neural network generalization (+10.74 pp over Rule-Based; `94.15%` overall out-of-fold accuracy) while cutting fold variance (`±8.87%` vs `±11.27%` SVM).
+2. **Elimination of False Triggers (`neutral` → `mengepal`):** Stage 1 misclassified **`511` `neutral` frames as `mengepal`**. RBF SVM cut that down to **`10`** (`98.1%` `neutral` recall), and MLP cut it to **`13`** (`97.8%` `neutral` recall).
+3. **Strong Active Precision & Balanced `neutral` F1:** Every active gesture achieves **`94.7%–98.6%` precision** on RBF SVM and **`93.9%–98.5%` precision** on MLP, while MLP raises `neutral` F1 to **`93.5%`** (`89.5%` precision vs SVM's `79.1%`, because SVM with `min_confidence = 0.70` abstains `387` active frames to `neutral` vs MLP's `172`).
+4. **Fastest ML Real-Time CPU Speed:** MLP runs in **`0.470 ms/frame`** (`28%` faster than RBF SVM's `0.648 ms/frame`, and `28×` faster than Random Forest's `13.354 ms/frame`).
 
 ---
 
-## 6. Chart Assets & Automated QA Verification
+## 6. Chart Assets, Slide Deck & Automated QA Verification
 
-- **Charts Ready to Embed in Slides:**
-  - `reports/accuracy_comparison.png` — Side-by-side LOPO Accuracy & Macro-F1 bar chart across Stage 1, 2A, 2B, 3
+- **Presentation Deck:** `Hand_Gesture_Recognition_Laporan_16_Slide.pptx` (16 slides, validated 0 XML errors / 0 placeholders, PowerPoint-rendered QA passed)
+- **Charts Ready to Embed:**
+  - `reports/accuracy_comparison.png` — Side-by-side GroupKFold Accuracy & Macro-F1 bar chart across Stage 1, 2A, 3
   - `reports/confusion_matrix_stage1.png` — Stage 1 Rule-Based confusion matrix
   - `reports/confusion_matrix_stage2.png` — Stage 2A RBF SVM confusion matrix
   - `reports/confusion_matrix_stage3.png` — Stage 3 MLP Neural Net confusion matrix
   - `reports/benchmark_summary.md` & `reports/benchmark_summary.json` — Raw summary tables
-- **Automated Test Suite (`uv run pytest -v`):** **`44 / 44` tests passed** (`7.31s`) covering:
+- **Automated Test Suite (`uv run pytest -v`):** **`44 / 44` tests passed** (`6.53s`) covering:
   - Feature extraction invariance (translation, scale, Left/Right mirror)
   - Stage 1, 2, 3 classification, confidence thresholding, and `< 5 ms` inference latency
   - Temporal stabilizer debouncing, consensus, reset, and cooldown
   - Async audio preloading & latest-wins preemption
   - OpenCV HUD rendering & HiDPI window/camera cycling
   - Dataset collector session buffer (undo, reset, cancel)
-
----
-
-## 7. Minimalist 6-Slide PPT Blueprint (Followed by Live Demo)
-
-1. **Slide 1 — Title & Team:** *Topik 3: Real-Time 21-Landmark Hand Gesture Recognition with Voice Feedback* | Course: Computer Vision 2026 | Team: Benedict Michael Pepper (`312310007`), Djoel Gemah Ananta Lawotjo (`312310013`), Infinitio Vitacielo Jefferson (`312310020`), Yudhistira Nalendra Aryadhewa Az-zhafir (`312310032`).
-2. **Slide 2 — System Pipeline:** Visual flow (`RGB Webcam → MediaPipe 21 Landmarks → 81 Invariant Features → Stage 1/2/3 Classifier → 0.35s Stabilizer → Async Supertonic 3 Audio`).
-3. **Slide 3 — Dataset & Evaluation Protocol:** 4 team members across 5 recording groups (Benedict recorded 2 sessions for wider diversity), `4,707` frames across 5 classes (`jempol`, `telapak_terbuka`, `mengepal`, `ok`, `neutral`), Left & Right hands, **5-Fold `GroupKFold` (Leave-One-Group-Out)** anti-leakage protocol.
-4. **Slide 4 — Progressive Model Benchmark (Result):** Embed `reports/accuracy_comparison.png` + summary table (`83.56%` Rule-Based → `89.55%` RBF SVM / `88.93%` MLP; `< 0.65 ms/frame`).
-5. **Slide 5 — Error Analysis (Confusion Matrix):** Embed `reports/confusion_matrix_stage1.png` alongside `reports/confusion_matrix_stage2.png` (and/or `stage3.png`) highlighting `neutral→mengepal` errors dropping from `171` to `4` (SVM) / `14` (MLP).
-6. **Slide 6 — Conclusion & Live Demo:** Key takeaway (sub-millisecond CPU inference + 89.55% held-out accuracy across 5 recording groups) → **Switch to Live Demo (`.\run.bat`)**:
-   - Press `L` to display 21 numbered landmarks (`0–20`)
-   - Demonstrate all 4 voiced gestures (*"Jempol."*, *"Telapak terbuka."*, *"Mengepal."*, *"Oke."*) + silent `neutral`
-   - Press `1` / `2` / `3` live to show Rule-Based vs RBF SVM vs MLP in action

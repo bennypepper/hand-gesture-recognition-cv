@@ -61,9 +61,9 @@ uv run python -m hand_gesture.app [OPTIONS]
 
 ---
 
-## 3. Collecting the 5-Person Dataset
+## 3. Dataset (`7,440` Frames Across `8` Recording Groups)
 
-Each teammate records landmarks directly into `data/landmarks_dataset.csv` (`68` columns: metadata + 21 `x,y,z` coordinates, no raw images stored):
+Each recording session writes landmarks directly into `data/landmarks_dataset.csv` (`68` columns: metadata + 21 `x,y,z` coordinates, no raw images stored):
 
 ```powershell
 uv run python scripts/collect_data.py --person benny
@@ -79,28 +79,31 @@ uv run python scripts/collect_data.py --person benny
 - `S` or `Q` — Save buffered samples and exit
 - `Esc` (or closing the window) — Cancel and discard all unsaved samples without modifying the CSV
 
-**Team Target:** **150 samples per class per person** (5 teammates × 5 classes = **3,750 frames total**). Vary:
-- Both **Left** and **Right** hands
-- 3 camera distances (~35 cm close, ~60 cm medium, ~90 cm far)
-- Wrist roll/tilt angles (`±25°`) and room lighting conditions
-- `neutral`: relaxed open hand, pointing, peace sign, and transition frames between gestures
+**Current Dataset Coverage (`data/landmarks_dataset.csv`):** **`7,440` labeled frames** from **4 team members across 8 recording groups**, nearly balanced between **Right (`3,970`, 53.4%)** and **Left (`3,470`, 46.6%)** hands across varied distances, wrist tilt angles, lighting conditions, and relaxed `neutral` rejection poses.
 
 ---
 
-## 4. Training & Leave-One-Person-Out (LOPO) Evaluation
+## 4. Training & GroupKFold Evaluation
 
-Once all teammates' samples are merged into `data/landmarks_dataset.csv`, train Stage 2 & Stage 3 and generate all benchmark reports:
+Run full 5-Fold `GroupKFold` (`person_id`) evaluation across all 8 recording groups, retrain Stage 2 & Stage 3 on all `7,440` samples, and regenerate reports/charts:
 
 ```powershell
 uv run python scripts/train_and_evaluate.py
 ```
 
+**Latest Benchmark Results (`7,440` Samples, 5-Fold `GroupKFold`):**
+- **Stage 1: Rule-Based** — `81.26% ± 4.98%` Acc | `81.01%` Macro-F1 | `0.024 ms/frame`
+- **Stage 2A: RBF SVM** *(Stage 2 Winner)* — `89.82% ± 11.27%` Acc (`92.50%` overall) | `89.87%` Macro-F1 | `0.648 ms/frame`
+- **Stage 2B: Random Forest** — `86.94% ± 13.86%` Acc | `87.06%` Macro-F1 | `13.354 ms/frame`
+- **Stage 3: MLP Neural Net** *(Overall Winner)* — **`92.01% ± 8.87%` Acc (`94.15%` overall)** | **`91.70%` Macro-F1** | **`0.470 ms/frame`**
+
 **Generated Outputs:**
-- Trained pipelines: `assets/models/stage2_classical.joblib` (best of tuned RBF SVM & Random Forest) and `assets/models/stage3_mlp.joblib`
+- Trained pipelines: `assets/models/stage2_classical.joblib` (RBF SVM) and `assets/models/stage3_mlp.joblib` (MLP Neural Net)
 - Reports & slide charts in `reports/`:
-  - `benchmark_summary.md` & `benchmark_summary.json` (LOPO accuracy, Macro-F1, inference latency)
+  - `benchmark_summary.md`, `benchmark_summary.json`, and `PPT_DATA_DOSSIER.md`
   - `accuracy_comparison.png`
   - `confusion_matrix_stage1.png`, `confusion_matrix_stage2.png`, `confusion_matrix_stage3.png`
+- Presentation deck: `Hand_Gesture_Recognition_Laporan_16_Slide.pptx`
 
 ---
 
@@ -112,20 +115,20 @@ Run the automated unit test suite (safe in headless environments):
 uv run pytest -v
 ```
 
+Latest verification: **`44 / 44` tests passed**.
+
 ---
 
-## 6. 5-Person Team Workflow
+## 6. Team (4 Members) & Roles
 
-| Member | Focus Area | Primary Files |
-| :---: | :--- | :--- |
-| **1** | Vision & HUD Frontend | `src/hand_gesture/detector.py`, `src/hand_gesture/hud.py` |
-| **2** | Feature Engineering & Dataset Tooling | `src/hand_gesture/features.py`, `scripts/collect_data.py` |
-| **3** | Classifiers & LOPO Benchmarking | `src/hand_gesture/classifiers/`, `scripts/train_and_evaluate.py` |
-| **4** | Temporal Logic & Audio Engine | `src/hand_gesture/stabilizer.py`, `src/hand_gesture/audio.py`, `scripts/generate_audio.py` |
-| **5** | App Integration, QA & Presentation | `src/hand_gesture/app.py`, `tests/`, classroom demo & slides |
+| Name | NIM | Role | Focus & Contributions |
+| :--- | :---: | :--- | :--- |
+| **Benedict Michael Pepper** | `312310007` | System Architect & ML | End-to-end pipeline (21-landmark, 81 invariant features, HUD, Supertonic 3 audio), 3-stage `GroupKFold` training, additional dataset sessions |
+| **Djoel Gemah Ananta Lawotjo** | `312310013` | Data (L/R) & Testing | Right/Left dataset acquisition (`1,063` frames), cross-subject & real-time stability testing, live demo prep |
+| **Infinitio Vitacielo Jefferson** | `312310020` | Data, QA & Documentation | Gesture dataset acquisition, HUD/audio UX QA across webcams, documentation & presentation materials |
+| **Yudhistira Nalendra Aryadhewa Az-zhafir** | `312310032` | Data (L/R) & Error Analysis | Right/Left dataset acquisition (`1,021` frames), `neutral` rejection curation, confusion matrix error analysis |
 
-**Collaboration Checklist:**
+**Demo Checklist:**
 1. Pull latest `main`, run `uv sync --python 3.11 --link-mode=copy`, and ensure `assets/models/hand_landmarker.task` is downloaded.
-2. Each member collects `150 × 5 = 750` labeled frames with their own `--person <name>` into `data/landmarks_dataset.csv`.
-3. Run `uv run python scripts/train_and_evaluate.py` on the combined 5-person dataset so `app.py` auto-loads Stage 3 (MLP) while keeping `1`/`2`/`3` live switching for the presentation demo.
-4. Run `uv run pytest -v` and test all 4 gestures live on laptop speakers before class.
+2. Launch `.\run.bat` (auto-loads Stage 3 MLP `92.01%`), press `L` to toggle landmark indices `0–20`, and press `1` / `2` / `3` live to compare Rule-Based, RBF SVM, and MLP.
+3. Run `uv run pytest -v` and verify all 4 voice clips on laptop speakers before class.
