@@ -214,7 +214,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--person", type=str, default=None,
-        help="Collector identifier (e.g. benny, anggota2). Prompted if omitted.",
+        help="Collector identifier (e.g. subject1). Prompted if omitted.",
     )
     parser.add_argument("--camera", type=int, default=0, help="Webcam index (default: 0).")
     parser.add_argument(
@@ -231,7 +231,7 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
-    person_id = (args.person or input("Enter person_id (e.g. benny): ")).strip()
+    person_id = (args.person or input("Enter person_id (e.g. subject1): ")).strip()
     if not person_id:
         raise SystemExit("person_id cannot be empty.")
 

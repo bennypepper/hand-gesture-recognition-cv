@@ -17,7 +17,7 @@ CSV_HEADER = _MOD.CSV_HEADER
 
 
 def _fake_row(label: str, idx: int) -> list[str]:
-    return [f"{1700000000 + idx:.3f}", "benny", "sess1", "Right", label] + ["0.1"] * 63
+    return [f"{1700000000 + idx:.3f}", "subject1", "sess1", "Right", label] + ["0.1"] * 63
 
 
 def test_undo_last_burst_removes_only_latest_burst() -> None:

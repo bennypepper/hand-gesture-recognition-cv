@@ -29,3 +29,10 @@ assets/models/hand_landmarker.task
 Thumbs.db
 .vscode/
 .idea/
+
+# Presentations, Study Notes, Course Briefs & Internal Planning Docs
+*.pptx
+*.docx
+*.pdf
+docs/
+reports/PPT_DATA_DOSSIER.md

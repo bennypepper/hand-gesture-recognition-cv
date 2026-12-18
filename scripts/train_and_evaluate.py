@@ -34,6 +34,7 @@ from hand_gesture.config import (
     DEFAULT_MIN_CONFIDENCE,
     LABELS,
     MODELS_DIR,
+    PROJECT_ROOT,
     REPORTS_DIR,
 )
 from hand_gesture.features import extract_features
@@ -536,6 +537,12 @@ def run_benchmark(
         reports_dir / "accuracy_comparison.png",
     )
 
+    def _portable_path(path: Path) -> str:
+        try:
+            return path.resolve().relative_to(PROJECT_ROOT.resolve()).as_posix()
+        except ValueError:
+            return path.name
+
     payload: dict[str, Any] = {
         "n_samples": int(len(X)),
         "n_persons": int(n_persons),
@@ -543,8 +550,8 @@ def run_benchmark(
         "cv_protocol": cv_description,
         "stage2_winner": stage2_winner_name,
         "models": {
-            "stage2_path": str(stage2_out),
-            "stage3_path": str(stage3_out),
+            "stage2_path": _portable_path(stage2_out),
+            "stage3_path": _portable_path(stage3_out),
         },
         "results": ordered_summaries,
     }

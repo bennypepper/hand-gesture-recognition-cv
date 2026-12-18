@@ -14,8 +14,8 @@
   "cv_protocol": "GroupKFold(n_splits=5) grouped by person_id",
   "stage2_winner": "RBF SVM",
   "models": {
-    "stage2_path": "C:\\Users\\Benny Pepper\\OneDrive - Ma Chung University\\College Docs\\Classes\\Semester 7\\Computer Vision\\Proyek Akhir - Hand Gesture\\assets\\models\\stage2_classical.joblib",
-    "stage3_path": "C:\\Users\\Benny Pepper\\OneDrive - Ma Chung University\\College Docs\\Classes\\Semester 7\\Computer Vision\\Proyek Akhir - Hand Gesture\\assets\\models\\stage3_mlp.joblib"
+    "stage2_path": "assets/models/stage2_classical.joblib",
+    "stage3_path": "assets/models/stage3_mlp.joblib"
   },
   "results": [
     {

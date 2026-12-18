@@ -23,7 +23,7 @@ Offline, CPU-only Windows desktop webcam pipeline powered by Google's **MediaPip
 
 ```powershell
 # 1. Create/sync the Python 3.11 virtual environment
-# (If the repo is inside OneDrive, add `--link-mode=copy`)
+# (On cloud-synced folders, add `--link-mode=copy` if hardlinks are unsupported)
 uv sync --python 3.11 --link-mode=copy
 
 # 2. Download the MediaPipe HandLandmarker Tasks model (~7.8 MB, gitignored)
@@ -66,7 +66,7 @@ uv run python -m hand_gesture.app [OPTIONS]
 Each recording session writes landmarks directly into `data/landmarks_dataset.csv` (`68` columns: metadata + 21 `x,y,z` coordinates, no raw images stored):
 
 ```powershell
-uv run python scripts/collect_data.py --person benny
+uv run python scripts/collect_data.py --person subject1
 ```
 
 **Controls inside collector:**
@@ -99,11 +99,11 @@ uv run python scripts/train_and_evaluate.py
 
 **Generated Outputs:**
 - Trained pipelines: `assets/models/stage2_classical.joblib` (RBF SVM) and `assets/models/stage3_mlp.joblib` (MLP Neural Net)
-- Reports & slide charts in `reports/`:
-  - `benchmark_summary.md`, `benchmark_summary.json`, and `PPT_DATA_DOSSIER.md`
+- Reports & charts in `reports/`:
+  - `benchmark_summary.md` & `benchmark_summary.json`
   - `accuracy_comparison.png`
   - `confusion_matrix_stage1.png`, `confusion_matrix_stage2.png`, `confusion_matrix_stage3.png`
-- Presentation deck: `Hand_Gesture_Recognition_Laporan_16_Slide.pptx`
+- Evaluation notebook: `Hand_Gesture_Recognition_Evaluation.ipynb` — pre-executed walkthrough covering the dataset audit (`7,440` frames), 81-dim feature invariance tests, 5-Fold `GroupKFold` benchmark results, confusion matrices, CPU inference latency, and temporal stabilizer simulation (note: live webcam capture and audio playback run natively via `python -m hand_gesture.app` or `run.bat`)
 
 ---
 
@@ -131,4 +131,4 @@ Latest verification: **`44 / 44` tests passed**.
 **Demo Checklist:**
 1. Pull latest `main`, run `uv sync --python 3.11 --link-mode=copy`, and ensure `assets/models/hand_landmarker.task` is downloaded.
 2. Launch `.\run.bat` (auto-loads Stage 3 MLP `92.01%`), press `L` to toggle landmark indices `0–20`, and press `1` / `2` / `3` live to compare Rule-Based, RBF SVM, and MLP.
-3. Run `uv run pytest -v` and verify all 4 voice clips on laptop speakers before class.
+3. Run `uv run pytest -v` and verify all 4 voice clips on laptop speakers before live demonstrations.
